@@ -20,7 +20,7 @@ import type {
 } from '../types/anomaly';
 import type { AuthUser, HealthResponse } from '../types/api';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export class ApiError extends Error {
   readonly status: number;
@@ -206,7 +206,7 @@ export async function getLatestRunDetail(
 }
 
 export function validationExportUrl(datasetId: string, runId: string): string {
-  return `${datasetPath(datasetId)}/validations/${encodeURIComponent(runId)}/export`;
+  return `${API_BASE_URL}${datasetPath(datasetId)}/validations/${encodeURIComponent(runId)}/export`;
 }
 
 function anomalyQuery(filters?: AnomalyFilters): string {
@@ -309,9 +309,9 @@ export async function getColumnValues(datasetId: string, columnIndex: number, li
 }
 
 export function anomalyExportUrl(datasetId: string, runId: string): string {
-  return `${datasetPath(datasetId)}/anomaly-runs/${encodeURIComponent(runId)}/export`;
+  return `${API_BASE_URL}${datasetPath(datasetId)}/anomaly-runs/${encodeURIComponent(runId)}/export`;
 }
 
 export function datasetReportUrl(datasetId: string): string {
-  return `${datasetPath(datasetId)}/report`;
+  return `${API_BASE_URL}${datasetPath(datasetId)}/report`;
 }

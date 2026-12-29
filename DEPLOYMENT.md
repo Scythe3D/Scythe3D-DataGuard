@@ -109,3 +109,9 @@ flyctl deploy --image <previous-image> -a scythe3d-dataguard   # rollback
   outside the web root; dataset file paths are resolved with traversal guards.
 - Remaining risk: single-node SQLite — fine for a portfolio workload; migrate to
   Postgres + object storage if traffic grows.
+
+## Production hosting (serv00)
+
+This app is served in production from a shared serv00.com account (free tier, no payment method) at `https://<login>.serv00.net/dataguard/`. All three Scythe3D apps run inside one gateway process that mounts this backend under `/dataguard`; see the `serv00-gateway` bundle README for the full setup, updates, and backup procedure. Persistent data lives under `~/scythe3d/data/` on the serv00 account.
+
+The Docker/Fly.io instructions above remain valid alternative deployment paths.
