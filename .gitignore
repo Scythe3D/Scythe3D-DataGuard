@@ -16,5 +16,5 @@ test-results/
 .DS_Store
 Thumbs.db
 backend/data/
-data/
-data-e2e/
+/data/
+/data-e2e/
