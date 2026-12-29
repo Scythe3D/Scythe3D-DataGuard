@@ -240,3 +240,7 @@ The backend uses FastAPI with a layered structure: `api/routes` handles HTTP, `s
 ## Current status
 
 All planned phases complete. DataGuard provides CSV/XLSX import with worksheet selection, local profiling, a dataset library with unified analysis activity, ten validation rule types with persisted run history and failure inspection, five statistical anomaly detection methods with per-column configuration and run history, a Plotly distribution chart, per-run CSV exports hardened against spreadsheet formula injection, and a consolidated self-contained HTML quality report. Automated recommendations, composite quality scoring, and remediation features are intentionally not implemented.
+
+## Accounts, security, and deployment
+
+The app requires sign-in: visitors can use the instant demo workspace or create an account. All user data is isolated per account on the server. See [DEPLOYMENT.md](DEPLOYMENT.md) for production deployment, environment variables, backups, and operations.
