@@ -1,0 +1,28 @@
+app = "scythe3d-dataguard"
+primary_region = "ord"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  DATAGUARD_DATA_DIRECTORY = "/data"
+  DATAGUARD_DATABASE_URL = "sqlite:////data/dataguard.db"
+  DATAGUARD_FRONTEND_DIST = "/app/frontend_dist"
+  DATAGUARD_COOKIE_SECURE = "true"
+  DATAGUARD_CORS_ORIGINS = ""
+  DATAGUARD_LOG_LEVEL = "INFO"
+
+[[mounts]]
+  source = "dataguard_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
