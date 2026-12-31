@@ -46,6 +46,11 @@ See `.env.example`. Key production settings:
 | `DATAGUARD_CORS_ORIGINS` | Comma-separated extra origins; empty = same-origin only |
 | `DATAGUARD_SESSION_TTL_DAYS` | Session lifetime (default 30) |
 | `DATAGUARD_MAX_UPLOAD_SIZE_BYTES` / `DATAGUARD_MAX_DATASET_ROWS` | Upload limits |
+| `DATAGUARD_MAX_DATASETS_PER_USER` / `DATAGUARD_MAX_USER_STORAGE_BYTES` | Per-user quotas (0 disables) |
+| `DATAGUARD_UPLOAD_RATE_LIMIT_PER_HOUR` / `DATAGUARD_RUN_RATE_LIMIT_PER_HOUR` | Per-user rate limits (0 disables) |
+| `DATAGUARD_TMP_MAX_AGE_HOURS` / `DATAGUARD_RESULTS_RETENTION_DAYS` | Cleanup/retention windows |
+
+Maintenance: `python -m app.maintenance --cleanup [--dry-run] [--json]` from `backend/` runs the same idempotent retention job used in tests — schedule it with a systemd timer or cron. See `MAINTENANCE.md` if present, otherwise `.env.example` for all tunables.
 
 No API keys or third-party secrets are required.
 

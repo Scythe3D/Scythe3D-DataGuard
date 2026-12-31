@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, require_dataset_access
+from app.api.deps import check_rate_limit, get_current_user, require_dataset_access
 from app.core.config import Settings, get_settings
 from app.database.session import get_db
 from app.models.dataset import Dataset
@@ -19,6 +19,7 @@ from app.services.errors import (
     UploadTooLargeError,
     ValidationRunNotFoundError,
     WorksheetSelectionRequired,
+    StorageQuotaError,
 )
 from app.services.profiling import DatasetProfiler
 from app.services.report import build_report
@@ -37,6 +38,7 @@ async def upload_dataset(
     settings: Settings = Depends(get_settings),
     user: User = Depends(get_current_user),
 ) -> DatasetSummary:
+    check_rate_limit("upload", user.id, settings.upload_rate_limit_per_hour, 3600)
     filename = file.filename or "upload"
     if Path(filename).suffix.lower() not in _SUPPORTED_EXTENSIONS:
         raise HTTPException(status_code=400, detail="Unsupported file type. Upload a .csv or .xlsx file.")
@@ -65,6 +67,8 @@ async def upload_dataset(
         raise HTTPException(status_code=413, detail=str(exc)) from exc
     except DatasetValidationError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except StorageQuotaError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except DatasetFileError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
     finally:

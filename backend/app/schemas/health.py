@@ -6,3 +6,5 @@ class HealthResponse(BaseModel):
     service: str
     version: str
     database: str
+    uptime_seconds: float | None = None
+    data_bytes: int | None = None

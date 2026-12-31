@@ -4,7 +4,7 @@ import io
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_dataset_access
+from app.api.deps import check_rate_limit, get_current_user, require_dataset_access
 from app.core.config import Settings, get_settings
 from app.database.session import get_db
 from app.schemas.anomaly import (
@@ -153,7 +153,13 @@ def delete_config(dataset_id: str, config_id: str, db: Session = Depends(get_db)
 
 
 @router.post("/anomaly-runs", response_model=AnomalyRunDetail, status_code=201)
-def run_detection(dataset_id: str, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+def run_detection(
+    dataset_id: str,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    user=Depends(get_current_user),
+):
+    check_rate_limit("run", user.id, settings.run_rate_limit_per_hour, 3600)
     service = AnomalyService(settings)
     try:
         run = service.run_detection(db, dataset_id)

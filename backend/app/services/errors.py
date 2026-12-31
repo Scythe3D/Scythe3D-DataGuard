@@ -22,6 +22,10 @@ class UploadTooLargeError(DatasetValidationError):
     """The uploaded file exceeds the configured size limit."""
 
 
+class StorageQuotaError(DatasetServiceError):
+    """The user has reached a storage or dataset-count quota."""
+
+
 class WorksheetSelectionRequired(DatasetValidationError):
     def __init__(self, sheets: list[str]):
         self.sheets = sheets

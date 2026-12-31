@@ -4,7 +4,7 @@ import io
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_dataset_access
+from app.api.deps import check_rate_limit, get_current_user, require_dataset_access
 from app.core.config import Settings, get_settings
 from app.database.session import get_db
 from app.schemas.validation import (
@@ -170,7 +170,13 @@ def delete_rule(dataset_id: str, rule_id: str, db: Session = Depends(get_db), se
 
 
 @router.post("/validations", response_model=RunDetail, status_code=201)
-def run_validation(dataset_id: str, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+def run_validation(
+    dataset_id: str,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    user=Depends(get_current_user),
+):
+    check_rate_limit("run", user.id, settings.run_rate_limit_per_hour, 3600)
     engine = ValidationEngine(settings)
     try:
         run = engine.run(db, dataset_id)

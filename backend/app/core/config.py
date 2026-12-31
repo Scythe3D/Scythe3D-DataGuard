@@ -24,6 +24,16 @@ class Settings(BaseSettings):
     profile_top_values: int = 10
     cookie_secure: bool = False
     session_ttl_days: int = 30
+    # Storage quotas (0 disables the corresponding limit)
+    max_datasets_per_user: int = 25
+    max_user_storage_bytes: int = 500 * 1024 * 1024
+    tmp_max_age_hours: float = 24.0
+    results_retention_days: int = 365
+    # Rate limits (0 disables)
+    upload_rate_limit_per_hour: int = 60
+    run_rate_limit_per_hour: int = 120
+    auth_rate_limit: int = 10
+    auth_rate_window_seconds: int = 300
 
     @field_validator("cors_origins", mode="before")
     @classmethod

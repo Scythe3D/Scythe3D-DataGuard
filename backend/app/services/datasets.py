@@ -19,6 +19,7 @@ from app.services.errors import (
     DatasetServiceError,
     DatasetValidationError,
 )
+from app.services.quotas import check_upload_quota
 
 logger = logging.getLogger(__name__)
 _SUPPORTED_EXTENSIONS = {".csv": "csv", ".xlsx": "xlsx"}
@@ -42,6 +43,8 @@ class DatasetService:
     ) -> Dataset:
         file_format = self._file_format_for(original_filename)
         temp_path = Path(temp_path)
+        incoming_bytes = temp_path.stat().st_size if temp_path.exists() else 0
+        check_upload_quota(db, self.settings, owner_id, incoming_bytes)
 
         try:
             tabular = read_tabular_data(

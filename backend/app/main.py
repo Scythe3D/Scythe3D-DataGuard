@@ -2,10 +2,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
-from app.api.routes import anomalies, auth, datasets, health, validation
+from app.api.routes import anomalies, auth, datasets, health, ml, validation
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.core.middleware import RequestContextMiddleware
+from app.core.middleware import RequestContextMiddleware, RequestLoggingMiddleware, SecurityHeadersMiddleware
 from app.database.session import init_db
 
 
@@ -23,11 +23,14 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(RequestLoggingMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware)
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
     app.include_router(datasets.router, prefix="/api/datasets", tags=["datasets"])
     app.include_router(validation.router, prefix="/api/datasets/{dataset_id}", tags=["validation"])
     app.include_router(anomalies.router, prefix="/api/datasets/{dataset_id}", tags=["anomalies"])
+    app.include_router(ml.router, prefix="/api/datasets/{dataset_id}", tags=["ml"])
 
     frontend_dist = settings.frontend_dist
     if frontend_dist.is_dir() and (frontend_dist / "index.html").is_file():

@@ -30,7 +30,6 @@ from app.models import (
     ValidationRun,
 )
 
-from app.api.routes import auth as auth_routes
 
 
 @pytest.fixture(autouse=True)
@@ -57,7 +56,10 @@ def clean_state():
             for path in directory.iterdir():
                 if path.is_file():
                     path.unlink()
-    auth_routes._attempts.clear()
+    from app.core import metrics, ratelimit
+
+    ratelimit.limiter.reset()
+    metrics.reset()
     yield
 
 
