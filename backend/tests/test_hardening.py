@@ -123,7 +123,8 @@ class TestObservability:
         metrics.reset()
         client.get("/api/health")
         text = metrics.render_prometheus()
-        assert 'route="/api/health"' in text
+        # starlette >=1.x reports route.path without the include_router prefix
+        assert 'route="/health"' in text or 'route="/api/health"' in text
 
 
 class TestMaintenance:
